@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Корзина{% endblock %}
+{% block content %}
+<h1>Корзина</h1>
+{% if rows %}
+<section class="panel">
+{% for item in rows %}
+  <div class="row line">
+    <a href="/products/{{ item.id_product }}">{{ item.product.name }}</a>
+    <span>{{ item.count }} шт. × {{ item.product.price|money }}</span>
+    <form method="post" action="/cart/{{ item.id }}/remove"><button class="light">Убрать</button></form>
+  </div>
+{% endfor %}
+<h2>Сумма товаров · {{ total|money }}</h2>
+<form method="post" action="/cart/coupon" class="inline">
+  <label>Промокод<input name="coupon_code" maxlength="50" value="{{ code }}" placeholder="Необязательно"></label>
+  <button class="light">Проверить</button>
+</form>
+{% if discount %}<p>{{ discount.text_message }}</p>{% endif %}
+<form method="post" action="/checkout">
+  {% if discount and discount.is_sale_work %}
+    <input type="hidden" name="coupon_code" value="{{ code }}">
+    <p>Промокод {{ code }} применён</p>
+    <button>Оформить за {{ discount.price_after_sale|money }}</button>
+  {% else %}<button>Оформить без промокода за {{ total|money }}</button>{% endif %}
+</form>
+</section>
+{% else %}<p>Корзина пуста.</p>{% endif %}
+<a href="/">← Продолжить покупки</a>
+{% endblock %}

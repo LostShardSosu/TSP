@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package loyalty;
+
+enum LoyaltyTier {
+  BRONZE = 0; // 3% кэээээээээээээээээээээш ЕБАЛЛОВ
+  SILVER = 1; // 5% кээээээээээээээээээээээээээээээээээээээээээээээш ЕБАЛЛОВ
+  GOLD = 2; // 10% кэээээээээээээээээээээээээээээээээээээээээээээээээээээээээээээээээээш ЕБАЛЛОВ
+}
+message EarnPointsRequest {
+  int32 user_id = 1;
+  float order_amount = 2;
+}
+
+message EarnPointsResponse {
+  int32 earned_points = 1;
+  LoyaltyTier tier = 2;
+  string text_message = 3;
+}
+
+message RedeemPointsRequest {
+  int32 user_id = 1;
+  float order_amount = 2;
+  int32 points_to_redeem = 3;
+}
+
+message RedeemPointsResponse {
+  float price_before = 1;
+  int32 redeemed_points = 2;
+  int32 remaining_points = 3;
+  float final_price = 4;
+  bool is_redeemed = 5;
+  string text_message = 6;
+}
+//
+service LoyaltyService {
+    //
+  rpc CalculateEarnedPoints (EarnPointsRequest) returns (EarnPointsResponse);
+  //
+  rpc RedeemPoints (RedeemPointsRequest) returns (RedeemPointsResponse);
+}

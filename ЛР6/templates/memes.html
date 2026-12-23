@@ -1,0 +1,5 @@
+{% macro meme(p) %}
+{% set items=[('1bij','Нельзя просто так взять','И сделать последний заброс'),('1h7in3','Если не клюёт','Просто крути быстрее'),('2gnnjh','Леска до 10 кг','Карась на 11 кг')] %}
+{% set img,top,bottom=items[(p.id-1)%3] %}
+<div class="meme m{{img}}"><img src="/static/{{img}}.jpg" alt=""><span>{{top}}</span><span>{{bottom}}</span></div>
+{% endmacro %}

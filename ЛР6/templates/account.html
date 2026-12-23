@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Регистрация' if register else 'Вход' }}{% endblock %}
+{% block content %}
+<form class="panel narrow" method="post">
+  <h1>{{ self.title() }}</h1>
+  {% if register %}<p>Логин и пароль должны содержать от 8 до 50 символов.</p>{% endif %}
+  <label>Логин<input name="login" required autocomplete="username" {% if register %}minlength="8" maxlength="50"{% endif %}></label>
+  <label>Пароль<input name="password" type="password" required {% if register %}minlength="8" maxlength="50" autocomplete="new-password"{% else %}autocomplete="current-password"{% endif %}></label>
+  <button>{{ 'Создать аккаунт' if register else 'Войти' }}</button>
+</form>
+{% endblock %}

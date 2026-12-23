@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Каталог{% endblock %} · РыбалОчка</title>
+  <link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/fun.css?v=4"></head>
+<body>
+<header><nav>
+  <a class="brand" href="/"><span class="portrait" aria-hidden="true"></span>РыбалОчка</a>
+  <a href="/">Каталог</a>
+  {% if user %}
+    <a href="/cart">Корзина</a><a href="/orders">Заказы</a>
+    <form action="/logout" method="post"><span>{{ user.login }}</span> <button class="light">Выйти</button></form>
+  {% else %}
+    <a href="/login">Войти</a><a class="btn" href="/register">Регистрация</a>
+  {% endif %}
+</nav></header>
+<main>{% block content %}{% endblock %}</main>
+</body></html>

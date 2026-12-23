@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+psycopg2-binary
+pydantic
+python-jose[cryptography]
+python-multipart
+grpcio
+grpcio-tools
+protobuf
+pika
+aio-pika
+websockets
+PyJWT
+jinja2
+httpx>=0.27,<1

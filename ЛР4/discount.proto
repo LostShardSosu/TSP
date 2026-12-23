@@ -1,0 +1,21 @@
+syntax = "proto3";
+package discount;
+
+message DiscountRequest {
+    int32 user_id = 1;
+    float original_price = 2;
+    string coupon_code = 3;
+}
+
+message DiscountResponse {
+    float price_before = 1;
+    float sale = 2;
+    float price_after_sale = 3;
+    bool is_sale_work = 4;
+    string text_message = 5;
+}
+//
+service DiscountService {
+    //
+    rpc ApplyCoupon (DiscountRequest) returns (DiscountResponse);
+}

@@ -1,0 +1,660 @@
+{
+  "info": {
+    "name": "Fishing Shop API 2+3",
+    "description": "2+3",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost", "type": "string" },
+    { "key": "adminLogin", "value": "boss_fisher", "type": "string" },
+    { "key": "adminPass", "value": "admin123", "type": "string" },
+    { "key": "adminRole", "value": "Admin", "type": "string" },
+    { "key": "adminToken", "value": "", "type": "string" },
+    { "key": "userLogin", "value": "simple_angler", "type": "string" },
+    { "key": "userPass", "value": "user123", "type": "string" },
+    { "key": "userRole", "value": "User", "type": "string" },
+    { "key": "userToken", "value": "", "type": "string" },
+    { "key": "wrongPass", "value": "wrong_pass_000", "type": "string" },
+    { "key": "productName", "value": "Спиннинг Shimano Katana", "type": "string" },
+    { "key": "productPrice", "value": "5000", "type": "string" },
+    { "key": "productStock", "value": "50", "type": "string" },
+    { "key": "invalidPrice", "value": "-500", "type": "string" },
+    { "key": "productId", "value": "1", "type": "string" },
+    { "key": "nonExistentId", "value": "99999", "type": "string" },
+    { "key": "stockDelta", "value": "20", "type": "string" },
+    { "key": "cartCount", "value": "2", "type": "string" },
+    { "key": "tooManyCount", "value": "99999", "type": "string" },
+    { "key": "validCoupon", "value": "FISH10", "type": "string" },
+    { "key": "vipCoupon", "value": "VIP50", "type": "string" },
+    { "key": "invalidCoupon", "value": "FAKE_CODE_999", "type": "string" },
+    { "key": "orderId", "value": "1", "type": "string" },
+    { "key": "newOrderStatus", "value": "Sended", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth & Users",
+      "item": [
+        {
+          "name": "1.1 [OK] Регистрация Админа",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Создан (200) или уже есть в БД (400)', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201, 400]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"{{adminLogin}}\",\n  \"password\": \"{{adminPass}}\",\n  \"role\": \"{{adminRole}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/register"
+          }
+        },
+        {
+          "name": "1.2 [OK] Регистрация Покупателя (User)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Создан (200) или уже есть в БД (400)', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201, 400]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"{{userLogin}}\",\n  \"password\": \"{{userPass}}\",\n  \"role\": \"{{userRole}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/register"
+          }
+        },
+        {
+          "name": "1.3 [FAIL 400] Повторная регистрация (Дубликат логина)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Дубликат логина отклонен: 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"{{userLogin}}\",\n  \"password\": \"{{userPass}}\",\n  \"role\": \"{{userRole}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/register"
+          }
+        },
+        {
+          "name": "1.4 [OK 200] Вход Админа -> Сохраняет {{adminToken}}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Токен Админа получен (200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.collectionVariables.set('adminToken', pm.response.json().access_token);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "username", "value": "{{adminLogin}}", "type": "text" },
+                { "key": "password", "value": "{{adminPass}}", "type": "text" }
+              ]
+            },
+            "url": "{{baseUrl}}/api/login"
+          }
+        },
+        {
+          "name": "1.5 [OK 200] Вход Покупателя -> Сохраняет {{userToken}}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Токен Покупателя получен (200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.collectionVariables.set('userToken', pm.response.json().access_token);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "username", "value": "{{userLogin}}", "type": "text" },
+                { "key": "password", "value": "{{userPass}}", "type": "text" }
+              ]
+            },
+            "url": "{{baseUrl}}/api/login"
+          }
+        },
+        {
+          "name": "1.6 [FAIL 401] Вход с неверным паролем",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Неверный пароль возвращает 401', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "username", "value": "{{userLogin}}", "type": "text" },
+                { "key": "password", "value": "{{wrongPass}}", "type": "text" }
+              ]
+            },
+            "url": "{{baseUrl}}/api/login"
+          }
+        },
+        {
+          "name": "1.7 [OK 200] Профиль текущего покупателя (/users/me)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/me"
+          }
+        },
+        {
+          "name": "1.8 [FAIL 401] Запрос профиля БЕЗ токена",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Без токена доступ закрыт: 401', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Products",
+      "item": [
+        {
+          "name": "2.1 [OK 200] Админ создает товар -> Сохраняет {{productId}}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Товар успешно создан (200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.id) {",
+                  "        pm.collectionVariables.set('productId', jsonData.id);",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{productName}}\",\n  \"price\": {{productPrice}},\n  \"in_stock\": {{productStock}}\n}"
+            },
+            "url": "{{baseUrl}}/api/products"
+          }
+        },
+        {
+          "name": "2.2 [FAIL 403] Обычный Юзер пытается создать товар",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Юзеру запрещено создавать товары: 403 Forbidden', function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Левая удочка\",\n  \"price\": 100,\n  \"in_stock\": 5\n}"
+            },
+            "url": "{{baseUrl}}/api/products"
+          }
+        },
+        {
+          "name": "2.3 [FAIL 422] Валидация Pydantic (Отрицательная цена)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Отрицательная цена отклонена: 422', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Битый товар\",\n  \"price\": {{invalidPrice}},\n  \"in_stock\": 10\n}"
+            },
+            "url": "{{baseUrl}}/api/products"
+          }
+        },
+        {
+          "name": "2.4 [OK 200] Список всех товаров",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/products"
+          }
+        },
+        {
+          "name": "2.5 [OK 200] Получить товар по {{productId}}",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/products/{{productId}}"
+          }
+        },
+        {
+          "name": "2.6 [FAIL 404] Запрос несуществующего товара {{nonExistentId}}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Товар не найден: 404 Not Found', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/products/{{nonExistentId}}"
+          }
+        },
+        {
+          "name": "2.7 [OK 200] Админ пополняет склад товара на +{{stockDelta}}",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": "{{baseUrl}}/api/products/{{productId}}/stock?delta={{stockDelta}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Cart & gRPC Coupons (Проверка в корзине)",
+      "item": [
+        {
+          "name": "3.1 [OK 200] Покупатель кладет товар в корзину",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_product\": {{productId}},\n  \"count\": {{cartCount}}\n}"
+            },
+            "url": "{{baseUrl}}/api/cart/items"
+          }
+        },
+        {
+          "name": "3.2 [FAIL 400] Попытка положить в корзину больше остатка склада",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Нехватка товара на складе: 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_product\": {{productId}},\n  \"count\": {{tooManyCount}}\n}"
+            },
+            "url": "{{baseUrl}}/api/cart/items"
+          }
+        },
+        {
+          "name": "3.3 [OK 200] Посмотреть корзину Покупателя",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/cart"
+          }
+        },
+        {
+          "name": "3.4 [gRPC OK] Проверить купон {{validCoupon}} в корзине (Body JSON)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('gRPC купон сработал (is_sale_work == true)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().is_sale_work).to.eql(true);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"coupon_code\": \"{{validCoupon}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/cart/coupon"
+          }
+        },
+        {
+          "name": "3.5 [gRPC OK] Проверить VIP-купон {{vipCoupon}} в корзине (Body JSON)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('VIP купон 50% сработал', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().is_sale_work).to.eql(true);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"coupon_code\": \"{{vipCoupon}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/cart/coupon"
+          }
+        },
+        {
+          "name": "3.6 [gRPC FAIL] Несуществующий купон {{invalidCoupon}} (Body JSON)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Неверный купон отклонен (is_sale_work == false)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().is_sale_work).to.eql(false);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"coupon_code\": \"{{invalidCoupon}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/cart/coupon"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Orders (Оформление заказа со скидкой gRPC)",
+      "item": [
+        {
+          "name": "4.1 [OK 200 + gRPC] Оформить заказ с купоном {{validCoupon}} в Body!",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Заказ оформлен со скидкой по gRPC (200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.id) {",
+                  "        pm.collectionVariables.set('orderId', jsonData.id);",
+                  "    }",
+                  "    pm.expect(jsonData.coupon_applied).to.eql(true);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"coupon_code\": \"{{validCoupon}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/orders"
+          }
+        },
+        {
+          "name": "4.2 [FAIL 400] Повторное оформление с пустой корзиной",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Пустая корзина возвращает 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"coupon_code\": \"{{validCoupon}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/orders"
+          }
+        },
+        {
+          "name": "4.3 [FAIL 403] Покупатель пытается сам поменять статус заказа",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Юзер не может менять статус: 403 Forbidden', function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }]
+            },
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"{{newOrderStatus}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/orders/{{orderId}}/status"
+          }
+        },
+        {
+          "name": "4.4 [OK 200] Админ меняет статус заказа на {{newOrderStatus}}",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
+            },
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"{{newOrderStatus}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/orders/{{orderId}}/status"
+          }
+        },
+        {
+          "name": "4.5 [OK 200] История заказов покупателя",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/orders"
+          }
+        }
+      ]
+    }
+  ]
+}

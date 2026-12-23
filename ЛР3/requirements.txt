@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+psycopg2-binary
+alembic
+pydantic
+python-jose[cryptography]
+python-multipart
+PyJWT
+grpcio
+grpcio-tools
+protobuf

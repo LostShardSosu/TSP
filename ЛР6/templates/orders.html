@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Заказы{% endblock %}
+{% block content %}
+{% if admin %}
+<section class="panel">
+  <h2>Изменить статус заказа</h2>
+  <form class="inline" action="/orders/status" method="post">
+    <label>Номер заказа<input type="number" name="number" required min="1"></label>
+    <label>Статус<select name="status">{% for key, name in statuses.items() %}<option value="{{ key.value }}">{{ name }}</option>{% endfor %}</select></label>
+    <button>Сохранить</button>
+  </form>
+  {% if request.query_params.get('updated') %}<p>Статус заказа № {{ request.query_params.updated }} обновлён.</p>{% endif %}
+</section>
+{% endif %}
+<h1>Мои заказы</h1>
+{% for order in orders %}
+<article class="panel" id="order-{{ order.id }}">
+  <div class="row"><h2>Заказ № {{ order.id }}</h2><b>{{ statuses[order.status] }}</b></div>
+  <small>{{ order.date[:10] }} · {{ order.date[11:16] }} UTC</small>
+  {% for item in order['items'] %}
+    <div class="row line"><span>{{ item.product.name }}</span><span>{{ item.count }} шт. × {{ item.price_stat|money }}</span></div>
+  {% endfor %}
+  {% if order.coupon_code %}<p>До скидки {{ order.original_price|money }} · Промокод {{ order.coupon_code }}</p>{% endif %}
+  <h2>Итого {{ order.final_price|money }}</h2>
+</article>
+{% else %}<p>У вас пока нет заказов.</p>{% endfor %}
+<a href="/">← В каталог</a>
+{% endblock %}

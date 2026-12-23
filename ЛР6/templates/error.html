@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Ошибка{% endblock %}
+{% block content %}
+<section class="panel narrow"><h1>Не удалось выполнить запрос</h1>
+<p role="alert">{{ error }}</p>
+<a href="/">В каталог</a> · <a href="/cart">В корзину</a> · <a href="/orders">К заказам</a></section>
+{% endblock %}

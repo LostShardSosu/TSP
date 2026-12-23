@@ -1,0 +1,8 @@
+РыбалОчка — запуск в Docker Compose из папки с docker-compose.yml
+
+docker compose build api
+docker compose up -d --no-build --wait
+docker compose exec api python demo.py
+
+Откройте http://localhost/
+Демо-администратор — shopadmin, пароль fishing6.
